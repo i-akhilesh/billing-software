@@ -30,8 +30,7 @@ import {
     startOfDay,
     endOfDay
 } from 'date-fns';
-import html2canvas from 'html2canvas';
-import { jsPDF } from 'jspdf';
+import { generateCATaxReportPDF } from '../utils/caReportPdfGenerator';
 
 // Helper to convert legacy Marathi/Devanagari characters if any
 const convertLegacyMarathi = (text) => {
@@ -411,76 +410,24 @@ const Reports = () => {
 
     // Download PDF Report for CA
     const handleDownloadPDF = async () => {
-        const element = reportRef.current;
-        if (!element) return;
+        if (filteredInvoices.length === 0) {
+            addToast('No invoices found in selected date range to export', 'error');
+            return;
+        }
 
         try {
             setIsGeneratingPdf(true);
             addToast('Generating CA PDF Statement...', 'info');
 
-            if (document.fonts && document.fonts.ready) {
-                await document.fonts.ready;
-            }
-
-            const canvas = await html2canvas(element, {
-                scale: 2,
-                useCORS: true,
-                logging: false,
-                backgroundColor: '#ffffff',
-                onclone: (clonedDoc) => {
-                    const el = clonedDoc.getElementById('ca-report-sheet');
-                    if (el) {
-                        el.style.boxShadow = 'none';
-                        el.style.padding = '20px';
-                        el.style.backgroundColor = '#ffffff';
-
-                        // Override dark styles and colors for crisp PDF
-                        const style = clonedDoc.createElement('style');
-                        style.innerHTML = `
-                            :root, * {
-                                color: #111827 !important;
-                                background-color: transparent !important;
-                                border-color: #e5e7eb !important;
-                            }
-                            .pdf-bg-white { background-color: #ffffff !important; }
-                            .pdf-bg-gray { background-color: #f9fafb !important; }
-                            .pdf-bg-blue { background-color: #eff6ff !important; }
-                            .pdf-text-blue { color: #1d4ed8 !important; }
-                            .pdf-text-green { color: #15803d !important; }
-                            .pdf-text-amber { color: #b45309 !important; }
-                            .pdf-border { border: 1px solid #e5e7eb !important; }
-                        `;
-                        clonedDoc.head.appendChild(style);
-                    }
-                }
+            await generateCATaxReportPDF({
+                invoices: filteredInvoices,
+                financialSummary,
+                customerMap,
+                startDate,
+                endDate,
+                convertLegacyMarathi
             });
 
-            const imgData = canvas.toDataURL('image/jpeg', 0.95);
-            const pdf = new jsPDF({
-                orientation: 'landscape',
-                unit: 'mm',
-                format: 'a4'
-            });
-
-            const pdfWidth = pdf.internal.pageSize.getWidth();
-            const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-
-            // Handle multi-page if height exceeds page
-            const pageHeight = pdf.internal.pageSize.getHeight();
-            let heightLeft = pdfHeight;
-            let position = 0;
-
-            pdf.addImage(imgData, 'JPEG', 0, position, pdfWidth, pdfHeight);
-            heightLeft -= pageHeight;
-
-            while (heightLeft > 0) {
-                position = heightLeft - pdfHeight;
-                pdf.addPage();
-                pdf.addImage(imgData, 'JPEG', 0, position, pdfWidth, pdfHeight);
-                heightLeft -= pageHeight;
-            }
-
-            pdf.save(`CA_Tax_Report_${startDate}_to_${endDate}.pdf`);
             addToast('CA PDF Statement downloaded successfully!', 'success');
         } catch (error) {
             console.error('Error generating PDF:', error);
