@@ -217,13 +217,15 @@ const Invoices = () => {
                                                         </button>
                                                     );
                                                 })()}
-                                                <button
-                                                    onClick={() => handleDelete(inv.id)}
-                                                    className="p-1 text-red-600 hover:bg-red-50 rounded"
-                                                    title="Delete"
-                                                >
-                                                    <Trash2 className="h-4 w-4" />
-                                                </button>
+                                                {user?.role === 'admin' && (
+                                                    <button
+                                                        onClick={() => handleDelete(inv.id)}
+                                                        className="p-1 text-red-600 hover:bg-red-50 rounded"
+                                                        title="Delete"
+                                                    >
+                                                        <Trash2 className="h-4 w-4" />
+                                                    </button>
+                                                )}
                                             </div>
                                         </td>
                                     </tr>

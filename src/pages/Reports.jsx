@@ -157,7 +157,11 @@ const Reports = () => {
             }
 
             return true;
-        }).sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+        }).sort((a, b) => {
+            const dateDiff = new Date(a.date || 0) - new Date(b.date || 0);
+            if (dateDiff !== 0) return dateDiff;
+            return (a.invoiceNumber || '').localeCompare(b.invoiceNumber || '', undefined, { numeric: true });
+        });
     }, [invoices, startDate, endDate, statusFilter, customerFilter, searchTerm, customerMap, itemMap]);
 
     // Calculate executive financial totals

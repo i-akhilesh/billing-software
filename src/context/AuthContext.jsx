@@ -12,6 +12,8 @@ export const useAuth = () => {
     return useContext(AuthContext);
 };
 
+const ADMIN_EMAILS = ['admin@gmail.com'];
+
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -19,12 +21,14 @@ export const AuthProvider = ({ children }) => {
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
             if (currentUser) {
-                // Grant full access (admin role) to all users so everyone sees complete shared data
+                const email = (currentUser.email || '').trim().toLowerCase();
+                const isAdmin = ADMIN_EMAILS.includes(email);
                 setUser({
                     uid: currentUser.uid,
                     email: currentUser.email,
                     name: currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'User'),
-                    role: 'admin'
+                    role: isAdmin ? 'admin' : 'user',
+                    isAdmin
                 });
             } else {
                 setUser(null);

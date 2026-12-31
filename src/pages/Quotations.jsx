@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useData } from '../context/DataContext';
+import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { Link, useNavigate } from 'react-router-dom';
 import { Plus, Search, Edit2, Trash2, FileCheck, Eye, Layers, Copy } from 'lucide-react';
@@ -8,6 +9,7 @@ import { getQuotationNumberFromInvoice, formatQuoteNumber } from '../utils/quota
 
 const Quotations = () => {
     const { quotations, invoices, customers, deleteQuotation, addQuotation, loading } = useData();
+    const { user } = useAuth();
     const { addToast } = useToast();
     const navigate = useNavigate();
     const [searchTerm, setSearchTerm] = useState('');
@@ -200,13 +202,15 @@ const Quotations = () => {
                                                     >
                                                         <Edit2 className="h-4 w-4" />
                                                     </Link>
-                                                    <button
-                                                        onClick={() => handleDelete(q.id)}
-                                                        className="p-1.5 text-red-600 hover:bg-red-50 rounded"
-                                                        title="Delete"
-                                                    >
-                                                        <Trash2 className="h-4 w-4" />
-                                                    </button>
+                                                    {user?.role === 'admin' && (
+                                                        <button
+                                                            onClick={() => handleDelete(q.id)}
+                                                            className="p-1.5 text-red-600 hover:bg-red-50 rounded"
+                                                            title="Delete"
+                                                        >
+                                                            <Trash2 className="h-4 w-4" />
+                                                        </button>
+                                                    )}
                                                 </div>
                                             </td>
                                         </tr>
